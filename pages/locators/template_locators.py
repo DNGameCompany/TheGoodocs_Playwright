@@ -4,7 +4,8 @@ class TemplateLocators:
     DOWNLOAD_BUTTON = ".template__load-main-button"
 
     DROPDOWN_TOGGLE_ICON = ".js-load-button-icon"
-    WORD_DROPDOWN_ITEM = ".template__load-list-item[data-target='#file-modal']"
+    WORD_DROPDOWN_ITEM = ".template__load-list-item.js-download-button"
+
 
     FILE_MODAL = "#file-modal"
     SIZES_MODAL = "#sizes-modal"

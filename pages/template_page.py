@@ -73,36 +73,36 @@ class TemplatePage(BasePage):
 
     def download_template_old_design(
             self,
-            paper_format: str = "A4",
+            # paper_format: str = "A4",
             timeout_ms: int = 30000
     ) -> Download:
         # 1. Відкриваємо дропдаун
         self.choose_platform_tab_old()
 
-        # 2. Клікаємо на пункт у дропдауні
-        self.click_download_button_old()
-
-        # 3. КРИТИЧНО: Явно чекаємо, поки модалка з'явиться в DOM та стане видимою!
-        self._format_modal_files.wait_for(state="visible", timeout=10000)
+        # # 2. Клікаємо на пункт у дропдауні
+        # self.click_download_button_old()
+        #
+        # # 3. КРИТИЧНО: Явно чекаємо, поки модалка з'явиться в DOM та стане видимою!
+        # self._format_modal_files.wait_for(state="visible", timeout=10000)
 
         # 4. Тепер огортаємо клік у expect_download
         with self.get_current_page().expect_download(timeout=timeout_ms) as download_info:
-            self.click_modal_format_files_button(paper_format)
+            self.click_download_button_old()
 
         return download_info.value
 
 
     def open_in_browser_old_design(
             self,
-            paper_format: str = "A4",
+            # paper_format: str = "A4",
             timeout_ms: int = 30000
     ) -> Page:
-        self.click_copy_template_button_old()
-
-        self._format_modal_sizes.wait_for(state="visible", timeout=10000)
+        # self.click_copy_template_button_old()
+        #
+        # self._format_modal_sizes.wait_for(state="visible", timeout=10000)
 
         with self.get_current_page().context.expect_page(timeout=timeout_ms) as new_page_info:
-            self.click_modal_format_sizes_button(paper_format)
+            self.click_copy_template_button_old()
 
         new_page = new_page_info.value
         # Дочікуємося, поки відкрита сторінка почне завантажуватися
