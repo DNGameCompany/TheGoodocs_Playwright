@@ -1,9 +1,7 @@
 import os
 from dataclasses import dataclass
 import pytest
-from playwright.sync_api import Page, BrowserContext
-
-
+from playwright.sync_api import Page, BrowserContext, Browser
 from pages.category_page import CategoryPage
 from pages.auth_page import AuthPage
 from pages.template_page import TemplatePage
@@ -11,6 +9,7 @@ from pages.all_templates_page import AllTemplatesPage
 from pages.memberships_page import MembershipsPage
 from pages.holiday_category_page import HolidayCategoryPage
 from pages.group_page import GroupPage
+from utils.block_ads import block_ads
 from utils.get_required_env import get_required_env
 from utils.api_requests import authorization, create_user, delete_user, delete_user_by_email, register_user
 from utils.mail_imap import MailIMAP
@@ -25,63 +24,13 @@ class UserCredentials:
     id: int | str | None = None
 
 
-# --- Повне блокування реклами (Google Vignette, AdSense, Analytics) ---
 @pytest.fixture(autouse=True)
-def block_google_ads_completely(request, context: BrowserContext, page: Page):
-    if request.node.get_closest_marker("ads"):
-        yield  # реклама потрібна, нічого не блокуємо
-        return
-    """
-    Примусово блокує завантаження рекламних скриптів Google AdSense,
-    що запобігає появі оверлеїв типу #google_vignette.
-    """
-    # 1. Точні шаблони для блокування рекламних серверів та скриптів
-    ad_patterns = [
-        "**/*googlesyndication.com/**",
-        "**/*googleadservices.com/**",
-        "**/*google-analytics.com/**",
-        "**/pagead/js/adsbygoogle.js*",
-        "**/show_ads_impl*.js*",
-        "**/*pagead2.googlesyndication*",
-        "**/*tpc.googlesyndication*",
-    ]
-
-    for pattern in ad_patterns:
-        context.route(pattern, lambda route: route.abort())
-
-    # 2. Перевизначення JS-об'єкта adsbygoogle та приховування можливих залишків у DOM
-    page.add_init_script("""
-        // Заглушка для об'єкта Google Ads, щоб скрипти сайту не викликали помилок
-        Object.defineProperty(window, 'adsbygoogle', {
-            get: () => [],
-            set: () => {}
-        });
-
-        // Видалення хешу #google_vignette з URL
-        if (window.location.hash.includes('google_vignette')) {
-            history.replaceState("", document.title, window.location.pathname + window.location.search);
-        }
-
-        // Примусові CSS стилі для приховування будь-яких рекламних контейнерів
-        const style = document.createElement('style');
-        style.innerHTML = `
-            #google_vignette,
-            .google-vignette-test,
-            ins.adsbygoogle,
-            iframe[src*="google"],
-            div[id*="google_ads_iframe"] {
-                display: none !important;
-                visibility: hidden !important;
-                pointer-events: none !important;
-            }
-            body {
-                overflow: auto !important;
-            }
-        `;
-        document.head.appendChild(style);
-    """)
-
+def block_google_ads_completely(request, context: BrowserContext):
+    if not request.node.get_closest_marker("ads"):
+        block_ads(context)
     yield
+
+
 
 
 # --- Сторінки (Page Objects) ---
@@ -109,6 +58,16 @@ def log_in_page(page: Page) -> AuthPage:
     ap = AuthPage(page)
     ap.navigate_to(f"{DOMAIN}/personal/login/")
     return ap
+
+@pytest.fixture
+def second_device_login_page(request, browser: Browser, browser_context_args) -> AuthPage:
+    context = browser.new_context(**browser_context_args)
+    if not request.node.get_closest_marker("ads"):
+        block_ads(context)
+    ap = AuthPage(context.new_page())
+    ap.navigate_to(f"{DOMAIN}/personal/login/")
+    yield ap
+    context.close()
 
 
 @pytest.fixture

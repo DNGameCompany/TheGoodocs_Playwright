@@ -21,13 +21,14 @@ class AuthPage(AuthLocators, BasePage):
         self._registration_form = page.locator(AuthLocators.REGISTRATION_FORM)
 
         # Локатори форми Авторизації (Login)
-        self._login_email_field = self._login_form.locator("input[name='email']")
-        self._login_pass_field = self._login_form.locator("input[name='password']")
+        self._login_email_field = self._login_form.locator(AuthLocators.LOGIN_EMAIL_FIELD)
+        self._login_pass_field = self._login_form.locator(AuthLocators.LOGIN_PASS_FIELD)
         self._log_in_button = self._login_form.get_by_role("button", name="LOG IN")
+        self._session_has_ended_modal = page.locator(AuthLocators.SESSION_HAS_ENDED_MODAL)
 
         # Локатори форми Реєстрації (Registration)
-        self._reg_email_field = self._registration_form.locator("input[name='re-name']")
-        self._reg_pass_field = self._registration_form.locator("input[name='re-password']")
+        self._reg_email_field = self._registration_form.locator(AuthLocators.REG_EMAIL_FIELD)
+        self._reg_pass_field = self._registration_form.locator(AuthLocators.REG_PASS_FIELD)
         self._sign_up_button = self._registration_form.get_by_role("button", name="SIGN UP")
 
     def click_login_with_email_button(self) -> None:
@@ -79,6 +80,12 @@ class AuthPage(AuthLocators, BasePage):
 
     def login_error_alert_is_visible(self, error_text: str):
         expect(self.get_alert_error_text_login(error_text)).to_be_visible()
+
+    def login_form_is_visible(self):
+        expect(self._login_form).to_be_visible()
+
+    def session_has_ended_modal_is_visible(self):
+        expect(self._session_has_ended_modal).to_be_visible()
 
     # --- Методи Реєстрації ---
     def fill_reg_email(self, email: str) -> None:

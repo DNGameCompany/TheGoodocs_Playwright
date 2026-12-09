@@ -1,6 +1,9 @@
 from pickle import FALSE
 
 import pytest
+from playwright.sync_api import Browser
+
+from utils.environment_manager import DOMAIN
 from utils.fake_user_data import fake, fake_ua
 from test_data.emails_negative_cases import EMPTY_EMAIL_CASES, LOGIN_INVALID_EMAIL_CASES
 from test_data.errors.auth_errors import AuthErrors
@@ -57,3 +60,21 @@ class TestAuth:
             negative=True
         )
         log_in_page.login_error_alert_is_visible(AuthErrors.EMAIL_VERIFY)
+
+    @pytest.mark.negative
+    @pytest.mark.serial
+    def test_second_login_logs_out_first_device(
+            self, log_in_page, second_device_login_page, test_user, page
+    ):
+        # Пристрій 1
+        log_in_page.login(test_user.email, test_user.password)
+        log_in_page.user_logged_in_success()
+
+        # Пристрій 2, той самий акаунт
+        second_device_login_page.login(test_user.email, test_user.password)
+        second_device_login_page.user_logged_in_success()
+
+        # Пристрій 1: сесія має бути завершена
+        page.goto(f"{DOMAIN}/personal/")
+        log_in_page.session_has_ended_modal_is_visible()
+

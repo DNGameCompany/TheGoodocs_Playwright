@@ -1,6 +1,6 @@
 from typing import Optional
 
-from playwright.sync_api import Page, Response, Locator
+from playwright.sync_api import Page, Response, Locator, Playwright
 
 from components.header import HeaderComponent
 from pages.locators.components.header_locators import HeaderLocators
@@ -28,4 +28,6 @@ class BasePage:
 
     def get_current_page(self) -> Page:
         return self.__page
+
+
 
