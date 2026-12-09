@@ -1,10 +1,7 @@
-from pickle import FALSE
-
 import pytest
-from playwright.sync_api import Browser
 
 from utils.environment_manager import DOMAIN
-from utils.fake_user_data import fake, fake_ua
+from utils.fake_user_data import fake
 from test_data.emails_negative_cases import EMPTY_EMAIL_CASES, LOGIN_INVALID_EMAIL_CASES
 from test_data.errors.auth_errors import AuthErrors
 
