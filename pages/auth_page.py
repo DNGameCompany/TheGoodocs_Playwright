@@ -41,6 +41,16 @@ class AuthPage(AuthLocators, BasePage):
             self.wait_for_url("**/personal/forgot-password/")
             return ResetPasswordPage(self.get_current_page())
 
+    def get_alert_error_text(self, error_text: str, form: str) -> Locator:
+        error_text_el = None
+        if form == "login":
+            error_text_el = self._login_form.get_by_text(error_text)
+        elif form == "register":
+            error_text_el = self._registration_form.get_by_text(error_text)
+        if not error_text_el:
+            raise ValueError(f"error_text_el might be str but actually equal {error_text_el}")
+        return error_text_el
+
     # --- Методи Авторизації ---
     def fill_login_email(self, email: str) -> None:
         self._login_email_field.fill(email)
@@ -66,20 +76,26 @@ class AuthPage(AuthLocators, BasePage):
 
         assert self.get_current_url() == expected_url
 
-    def email_field_is_required(self):
-        expect(self._login_email_field).to_be_focused()
-        assert self._login_email_field.evaluate(self.VALIDATE_MESSAGE) is True
+    def email_field_is_required(self, form: str):
+        if form == "login":
+            expect(self._login_email_field).to_be_focused()
+            assert self._login_email_field.evaluate(self.VALIDATE_MESSAGE) is True
+        elif form == "register":
+            expect(self._reg_email_field).to_be_focused()
+            assert self._reg_email_field.evaluate(self.VALIDATE_MESSAGE) is True
 
-    def password_field_is_required(self):
-        expect(self._login_pass_field).to_be_focused()
-        assert self._login_pass_field.evaluate(self.VALIDATE_MESSAGE) is True
+
+    def password_field_is_required(self, form: str):
+        if form == "login":
+            expect(self._login_pass_field).to_be_focused()
+            assert self._login_pass_field.evaluate(self.VALIDATE_MESSAGE) is True
+        elif form == "register":
+            expect(self._reg_pass_field).to_be_focused()
+            assert self._reg_pass_field.evaluate(self.VALIDATE_MESSAGE) is True
 
 
-    def get_alert_error_text_login(self, error_text: str) -> Locator:
-        return self._login_form.get_by_text(error_text)
-
-    def login_error_alert_is_visible(self, error_text: str):
-        expect(self.get_alert_error_text_login(error_text)).to_be_visible()
+    def login_error_alert_is_visible(self, error_text: str, form: str = "login"):
+        expect(self.get_alert_error_text(error_text=error_text, form=form)).to_be_visible()
 
     def login_form_is_visible(self):
         expect(self._login_form).to_be_visible()
@@ -100,8 +116,14 @@ class AuthPage(AuthLocators, BasePage):
     def get_alert_error_text_register(self, error_text: str) -> Locator:
         return self._registration_form.get_by_text(error_text)
 
-    def register_error_alert_is_visible(self, error_text: str):
-        expect(self.get_alert_error_text_register(error_text)).to_be_visible()
+    def register_error_alert_is_visible(self, error_text: str, form:str ="register"):
+        expect(self.get_alert_error_text(error_text, form=form)).to_be_visible()
+
+    def get_test_error_email(self):
+        return self._registration_form.locator(".auth-form__error.js-auth-error").first
+
+    def register_email_error_has_text(self, expected_text: str) -> None:
+        expect(self.get_test_error_email()).to_have_text(expected_text)
 
     def registration(self, email: str, password: str) -> None:
         self.click_login_with_email_button()

@@ -16,7 +16,7 @@ class TestAuth:
         log_in_page.login(email=empty_email, password=test_user_data.password, negative=True)
         match empty_email:
             case "":
-                log_in_page.email_field_is_required()
+                log_in_page.email_field_is_required(form="login")
             case _ if empty_email.isspace():
                 log_in_page.login_error_alert_is_visible(AuthErrors.EMAIL_REQUIRED)
 
@@ -24,7 +24,7 @@ class TestAuth:
     @pytest.mark.negative
     def test_login_required_field_password(self, log_in_page, test_user_data):
         log_in_page.login(email=test_user_data.email, password="")
-        log_in_page.password_field_is_required()
+        log_in_page.password_field_is_required(form="login")
 
     @pytest.mark.negative
     @pytest.mark.parametrize("test_email", LOGIN_INVALID_EMAIL_CASES)
