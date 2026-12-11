@@ -13,3 +13,7 @@ class TemplateLocators:
     COPY_IN_BROWSER_BUTTON_OLD = ".template__load-button"
     COLORS_BAR = ".ai-switcher__colors"
     ACTIVE_COLOR = ".ai-switcher__color.js-ai-color.active"
+
+
+    AI_VARIANTS_BLOCK = "#ai-variants"
+    AI_VARIANT_CARD = ".ai-variants__card.js-ai-variant-card"

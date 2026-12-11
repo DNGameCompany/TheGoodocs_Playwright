@@ -122,7 +122,7 @@ class AuthPage(AuthLocators, BasePage):
     def get_test_error_email(self):
         return self._registration_form.locator(".auth-form__error.js-auth-error").first
 
-    def register_email_error_has_text(self, expected_text: str) -> None:
+    def register_error_has_text(self, expected_text: str) -> None:
         expect(self.get_test_error_email()).to_have_text(expected_text)
 
     def registration(self, email: str, password: str) -> None:

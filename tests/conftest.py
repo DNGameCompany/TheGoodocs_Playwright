@@ -60,6 +60,13 @@ def log_in_page(page: Page) -> AuthPage:
     return ap
 
 @pytest.fixture
+def no_js_page(browser: Browser, browser_context_args) -> Page:
+    context = browser.new_context(**{**browser_context_args, "java_script_enabled": False})
+    page = context.new_page()
+    yield page
+    context.close()
+
+@pytest.fixture
 def second_device_login_page(request, browser: Browser, browser_context_args) -> AuthPage:
     context = browser.new_context(**browser_context_args)
     if not request.node.get_closest_marker("ads"):
@@ -93,6 +100,12 @@ def template_page_new_design(page:Page) -> TemplatePage:
 def template_page_new_design_with_color(page:Page) -> TemplatePage:
     tp = TemplatePage(page)
     tp.navigate_to(f"{DOMAIN}/invoice-templates/roofing-invoice-template-example-and-blank.php")
+    return tp
+
+@pytest.fixture
+def template_page_new_design_no_js(no_js_page: Page) -> TemplatePage:
+    tp = TemplatePage(no_js_page)
+    tp.navigate_to(f"{DOMAIN}/report-templates/social-media-report-template-example-and-blank.php")
     return tp
 
 @pytest.fixture

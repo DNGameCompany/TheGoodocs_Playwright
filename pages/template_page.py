@@ -1,7 +1,8 @@
 import re
+import time
 
 from pages.base_page import BasePage
-from playwright.sync_api import Page, Download
+from playwright.sync_api import Page, Download, expect
 from pages.locators.template_locators import TemplateLocators
 
 
@@ -11,10 +12,24 @@ class TemplatePage(BasePage):
         self._edit_container = page.locator(TemplateLocators.EDIT_CONTAINER)
         self._format_modal_files = page.locator(TemplateLocators.FILE_MODAL)
         self._format_modal_sizes = page.locator(TemplateLocators.SIZES_MODAL)
+        self._ai_variants_block = page.locator(TemplateLocators.AI_VARIANTS_BLOCK)
 
     # --- Новий дизайн ---
     def choose_platform_tab_new(self, platform_name: str):
         self._edit_container.locator(TemplateLocators.PLATFORM_TAB).filter(has_text=platform_name).click()
+
+    def get_ai_variant_card(self):
+        card = self._ai_variants_block.locator(TemplateLocators.AI_VARIANT_CARD)
+        return card
+
+    def img_ai_variant_card_is_loaded(self):
+        imgs = self.get_ai_variant_card().locator("img")
+        expect(imgs.first).to_be_visible()
+        assert imgs.count() > 0, "У картках AI-варіантів немає зображень"
+        for img in imgs.all():
+            expect(img).to_be_visible()
+            expect(img).to_have_attribute("src", re.compile(r"^(?!data:).+"))
+
 
     def get_actual_color(self) -> str:
         colors_bar = self._edit_container.locator(TemplateLocators.COLORS_BAR)

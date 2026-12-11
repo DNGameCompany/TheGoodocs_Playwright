@@ -8,3 +8,7 @@ class RegisterErrors:
     EMAIL_FORMAT = "The email format is invalid."                    # not_regex:/[А-Яа-яЁё]/u
     EMAIL_MIN = "The email must be at least 5 characters."           # min:5
     EMAIL_MAX = "The email must not be greater than 100 characters." # max:100
+
+    PASSWORD_REQUIRED = "The password field is required."
+    PASSWORD_MIN = "The password must be at least 6 characters."
+    PASSWORD_MAX = "The password must not be greater than 255 characters."
