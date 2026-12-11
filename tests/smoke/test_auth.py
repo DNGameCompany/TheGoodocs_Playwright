@@ -34,7 +34,7 @@ class TestAuth:
     @pytest.mark.smoke
     @pytest.mark.login
     @pytest.mark.positive
-    @pytest.mark.memverships
+    @pytest.mark.memberships
     def test_login_with_email_memberships(self, memberships_page, test_user):
         memberships_page.click_sub_button(SubPlans.INDIVIDUAL, SubTerms.MONTHLY)
         memberships_page.enter_email_and_continue(test_user.email)
