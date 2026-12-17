@@ -115,25 +115,69 @@ def template_page_old_design(page:Page) -> TemplatePage:
     tp.navigate_to(f"{DOMAIN}/newspaper-templates/new-york-times-newspaper-template.php")
     return tp
 
+@pytest.fixture(scope="session")
+def logged_in_storage_state(browser: Browser, browser_context_args, auth_credential, tmp_path_factory):
+    """
+    Один тимчасовий користувач на воркер (у xdist session-фікстура своя для кожного воркера):
+    логін через форму один раз, сесія зберігається в storage_state і перевикористовується тестами.
+    Логін потрібен, щоб сторінки шаблонів віддавались без кешу.
+    """
+    email = fake.email(safe=True, domain="kdteam.test")
+    password = fake.password(length=6)
+    user_id = create_user(auth_credential["access_token"], email=email, password=password)["data"]["id"]
+
+    context = browser.new_context(**browser_context_args)
+    block_ads(context)
+    try:
+        ap = AuthPage(context.new_page())
+        ap.navigate_to(f"{DOMAIN}/personal/login/")
+        ap.login(email, password)
+        ap.get_current_page().wait_for_url(lambda url: "/personal/login" not in url)
+        state_path = tmp_path_factory.mktemp("auth") / "storage_state.json"
+        context.storage_state(path=state_path)
+    finally:
+        context.close()
+
+    yield state_path
+
+    try:
+        delete_user(auth_credential["access_token"], user_id=user_id)
+        print(f"\n[Teardown] Користувача {email}({user_id}) успішно видалено.")
+    except Exception as e:
+        print(f"\n[Teardown Error] Не вдалося видалити користувача {email}({user_id}): {e}")
+
 @pytest.fixture
-def logged_in_page(page: Page, test_user) -> Page:
-    """Сторінка з залогіненим тимчасовим користувачем (свіжий ліміт завантажень)."""
-    ap = AuthPage(page)
-    ap.navigate_to(f"{DOMAIN}/personal/login/")
-    ap.login(test_user.email, test_user.password)
-    page.wait_for_url(lambda url: "/personal/login" not in url)
-    return page
+def logged_in_page(request, new_context, logged_in_storage_state) -> Page:
+    """
+    Сторінка в контексті із сесією залогіненого користувача (trace/video/screenshot пишуться як для page).
+
+    Користувач СПІЛЬНИЙ для всіх тестів воркера (див. logged_in_storage_state), а сайт тримає
+    лише одну активну сесію на користувача. Тому з цією фікстурою НЕ можна:
+      - логінитись повторно креденшелами цього користувача (форма, «другий пристрій»);
+      - робити logout;
+      - міняти пароль чи видаляти користувача.
+    Інакше сесія злетить, і всі наступні тести воркера отримають гостьову (закешовану) сторінку.
+
+    Використовувати для тестів, яким просто треба «бути залогіненим» (завантаження, колекції тощо).
+    Тести логіну, logout, сесій, зміни пароля, лімітів конкретного користувача — через test_user / log_in_page.
+    """
+    context = new_context(storage_state=logged_in_storage_state)
+    if not request.node.get_closest_marker("ads"):
+        block_ads(context)
+    return context.new_page()
 
 @pytest.fixture
 def template_page_new_design_color_variants(logged_in_page: Page) -> TemplatePage:
     tp = TemplatePage(logged_in_page)
     tp.navigate_to(f"{DOMAIN}{NEW_DESIGN_COLOR_TEMPLATE_PATH}")
+    tp.header.verify_is_logged_in()
     return tp
 
 @pytest.fixture
 def template_page_old_design_color_variants(logged_in_page: Page) -> TemplatePage:
     tp = TemplatePage(logged_in_page)
     tp.navigate_to(f"{DOMAIN}{OLD_DESIGN_COLOR_TEMPLATE_PATH}")
+    tp.header.verify_is_logged_in()
     return tp
 
 @pytest.fixture
