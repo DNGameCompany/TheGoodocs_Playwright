@@ -15,6 +15,7 @@ from utils.api_requests import authorization, create_user, delete_user, delete_u
 from utils.mail_imap import MailIMAP
 from utils.fake_user_data import fake
 from utils.environment_manager import DOMAIN
+from test_data.template_variants import NEW_DESIGN_COLOR_TEMPLATE_PATH, OLD_DESIGN_COLOR_TEMPLATE_PATH
 
 
 @dataclass
@@ -112,6 +113,27 @@ def template_page_new_design_no_js(no_js_page: Page) -> TemplatePage:
 def template_page_old_design(page:Page) -> TemplatePage:
     tp = TemplatePage(page)
     tp.navigate_to(f"{DOMAIN}/newspaper-templates/new-york-times-newspaper-template.php")
+    return tp
+
+@pytest.fixture
+def logged_in_page(page: Page, test_user) -> Page:
+    """Сторінка з залогіненим тимчасовим користувачем (свіжий ліміт завантажень)."""
+    ap = AuthPage(page)
+    ap.navigate_to(f"{DOMAIN}/personal/login/")
+    ap.login(test_user.email, test_user.password)
+    page.wait_for_url(lambda url: "/personal/login" not in url)
+    return page
+
+@pytest.fixture
+def template_page_new_design_color_variants(logged_in_page: Page) -> TemplatePage:
+    tp = TemplatePage(logged_in_page)
+    tp.navigate_to(f"{DOMAIN}{NEW_DESIGN_COLOR_TEMPLATE_PATH}")
+    return tp
+
+@pytest.fixture
+def template_page_old_design_color_variants(logged_in_page: Page) -> TemplatePage:
+    tp = TemplatePage(logged_in_page)
+    tp.navigate_to(f"{DOMAIN}{OLD_DESIGN_COLOR_TEMPLATE_PATH}")
     return tp
 
 @pytest.fixture
