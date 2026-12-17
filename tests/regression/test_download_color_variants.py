@@ -110,6 +110,7 @@ class TestDownloadColorVariantsNewDesign:
         """Сторінка відкрита одразу з ?color=...&fill=..., без кліків по кольорах."""
         tp = TemplatePage(logged_in_page)
         tp.navigate_to(f"{DOMAIN}{NEW_DESIGN_COLOR_TEMPLATE_PATH}?color={color}&fill={fill}")
+        tp.header.verify_is_logged_in()
         tp.variant_is_selected(color, fill)
         sources = tp.get_variant_sources()
 
@@ -185,6 +186,7 @@ class TestDownloadColorVariantsOldDesign:
     def test_variant_from_url(self, logged_in_page: Page, color, fill):
         tp = TemplatePage(logged_in_page)
         tp.navigate_to(f"{DOMAIN}{OLD_DESIGN_COLOR_TEMPLATE_PATH}?color={color}&fill={fill}")
+        tp.header.verify_is_logged_in()
         tp.variant_is_selected(color, fill)
         sources = tp.get_variant_sources()
 
