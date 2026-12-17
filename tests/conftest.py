@@ -148,7 +148,19 @@ def logged_in_storage_state(browser: Browser, browser_context_args, auth_credent
 
 @pytest.fixture
 def logged_in_page(request, new_context, logged_in_storage_state) -> Page:
-    """Сторінка в контексті із сесією залогіненого користувача (trace/video/screenshot пишуться як для page)."""
+    """
+    Сторінка в контексті із сесією залогіненого користувача (trace/video/screenshot пишуться як для page).
+
+    Користувач СПІЛЬНИЙ для всіх тестів воркера (див. logged_in_storage_state), а сайт тримає
+    лише одну активну сесію на користувача. Тому з цією фікстурою НЕ можна:
+      - логінитись повторно креденшелами цього користувача (форма, «другий пристрій»);
+      - робити logout;
+      - міняти пароль чи видаляти користувача.
+    Інакше сесія злетить, і всі наступні тести воркера отримають гостьову (закешовану) сторінку.
+
+    Використовувати для тестів, яким просто треба «бути залогіненим» (завантаження, колекції тощо).
+    Тести логіну, logout, сесій, зміни пароля, лімітів конкретного користувача — через test_user / log_in_page.
+    """
     context = new_context(storage_state=logged_in_storage_state)
     if not request.node.get_closest_marker("ads"):
         block_ads(context)
